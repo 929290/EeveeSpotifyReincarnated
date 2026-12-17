@@ -145,6 +145,18 @@ jobs:
           zip -qry "$(basename "$OUT_IPA")" Payload
           rm -rf Payload
 
+      - name: Enable file sharing in Documents
+        run: |
+          cd "$(dirname "$OUT_IPA")"
+          rm -rf Payload
+          unzip -q "$(basename "$OUT_IPA")"
+          PLIST="Payload/Spotify.app/Info.plist"
+          for key in UIFileSharingEnabled LSSupportsOpeningDocumentsInPlace; do
+            plutil -replace "$key" -bool YES "$PLIST" 2>/dev/null || plutil -insert "$key" -bool YES "$PLIST"
+          done
+          zip -qry "$(basename "$OUT_IPA")" Payload
+          rm -rf Payload
+
       - name: Create Patched Duplicate & LC-inject zxPluginsInject
         run: |
           PATCHED_OUT="${OUT_IPA%.ipa}-patched.ipa"
