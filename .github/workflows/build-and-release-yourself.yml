@@ -109,7 +109,7 @@ jobs:
         run: |
           # "OpeninSafariSpotify" is commonly distributed as OpenSpotifySafariExtension.appex
           EXT_DIR="$RUNNER_TEMP/OpenSpotifySafariExtension"
-          
+
           rm -rf "$EXT_DIR"
           git clone --depth 1 https://github.com/BillyCurtis/OpenSpotifySafariExtension.git "$EXT_DIR"
           EXT_SRC="$EXT_DIR/OpenSpotifySafariExtension.appex"
@@ -120,19 +120,28 @@ jobs:
         run: |
           cd "$(dirname "$OUT_IPA")"
           rm -rf Payload
-          
+
           unzip -q "$(basename "$OUT_IPA")"
           mkdir -p "Payload/Spotify.app/PlugIns"
           rm -rf "Payload/Spotify.app/PlugIns/OpenSpotifySafariExtension.appex"
           cp -R "$OPENSPOTIFY_APPEX" "Payload/Spotify.app/PlugIns/OpenSpotifySafariExtension.appex"
-          
+
           if [ -d "Payload/Spotify.app/com.apple.WatchPlaceholder" ]; then
-            rm -rf Payload/Spotify.app/com.apple.WatchPlaceholder
+            rm -rf "Payload/Spotify.app/com.apple.WatchPlaceholder"
           fi
           if [ -d "Payload/Spotify.app/Watch" ]; then
-            rm -rf Payload/Spotify.app/Watch
+            rm -rf "Payload/Spotify.app/Watch"
           fi
-          
+
+          zip -qry "$(basename "$OUT_IPA")" Payload
+          rm -rf Payload
+
+      - name: Set bundle identifier (Eevee)
+        run: |
+          cd "$(dirname "$OUT_IPA")"
+          rm -rf Payload
+          unzip -q "$(basename "$OUT_IPA")"
+          plutil -replace CFBundleIdentifier -string "com.spotify.client.eevee" "Payload/Spotify.app/Info.plist"
           zip -qry "$(basename "$OUT_IPA")" Payload
           rm -rf Payload
 
