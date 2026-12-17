@@ -29,7 +29,8 @@ env:
 
 jobs:
   inject:
-    runs-on: macos-latest
+    runs-on: macos-14
+    timeout-minutes: 90
     permissions:
       contents: write
     steps:
