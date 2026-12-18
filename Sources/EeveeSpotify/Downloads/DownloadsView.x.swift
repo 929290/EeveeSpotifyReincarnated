@@ -217,7 +217,7 @@ enum DownloadsPresenter {
 // MARK: - Botón inyectado en el footer del reproductor (mismo patrón que Karaoke)
 struct DownloadsFooterGroup: HookGroup {}
 
-final class DownloadsFooterHook: ClassHook<UIViewController> {
+class DownloadsFooterHook: ClassHook<UIViewController> {
     typealias Group = DownloadsFooterGroup
     static let targetName = "_TtC20NowPlaying_ModesImpl18FooterElementsUnit"
 
