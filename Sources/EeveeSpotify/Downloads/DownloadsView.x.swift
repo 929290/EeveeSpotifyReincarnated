@@ -112,7 +112,7 @@ final class DownloadsPlayer: ObservableObject {
             if let cgImage = try? generator.copyCGImage(at: CMTime.zero, actualTime: nil) {
                 let artwork = MPMediaItemArtwork(
                     boundsSize: CGSize(width: cgImage.width, height: cgImage.height)
-                ) { _ in cgImage }
+                ) { _ in UIImage(cgImage: cgImage) }
                 info[MPMediaItemPropertyArtwork] = artwork
             }
         }
