@@ -58,7 +58,8 @@ final class DownloadsPlayer: ObservableObject {
     private var tracks: [(track: DownloadsIndex.Track, url: URL)] = []
     private var currentIndex = 0
 
-    private init() { super.init() }
+    // ObservableObject es un protocolo (sin superclase): init sin super.init()
+    private init() {}
 
     func loadTracks() { tracks = DownloadsStore.availableTracks() }
 
@@ -102,10 +103,16 @@ final class DownloadsPlayer: ObservableObject {
         if let dur = track.duracion, dur > 0 {
             info[MPMediaItemPropertyPlaybackDuration] = dur
         }
-        // Carátula: artwork embebido del m4a (MPMediaItemPropertyArtwork)
+        // Carátula: AVAssetImageGenerator (API estable desde iOS 4; evita
+        // AVAsset.items, inexistente en el SDK del CI -> error de compilación)
         if let match = tracks.first(where: { $0.track.titulo == track.titulo }) {
             let asset = AVURLAsset(url: match.url)
-            if let artwork = asset.items.first?.commonMetadata.compactMap({ $0.artwork }).first {
+            let generator = AVAssetImageGenerator(asset: asset)
+            generator.appliesPreferredTrackTransform = true
+            if let cgImage = try? generator.copyCGImage(at: CMTime.zero, actualTime: nil) {
+                let artwork = MPMediaItemArtwork(
+                    boundsSize: CGSize(width: cgImage.width, height: cgImage.height)
+                ) { _ in cgImage }
                 info[MPMediaItemPropertyArtwork] = artwork
             }
         }
