@@ -1,4 +1,4 @@
-﻿name: Build rootless + RootHide .debs + Draft Release
+name: Build rootless + RootHide .debs + Draft Release
 
 on:
   workflow_dispatch:
@@ -24,7 +24,7 @@ env:
 jobs:
   build-debs:
     name: Build ${{ matrix.label }} .deb
-    runs-on: macos-15
+    runs-on: [macos-15, macos-13]
     timeout-minutes: 90
     strategy:
       fail-fast: false
