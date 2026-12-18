@@ -131,6 +131,7 @@ struct DownloadsView: View {
     @State private var search = ""
     @State private var sort: Sort = .titulo
     @State private var rows: [(track: DownloadsIndex.Track, url: URL)] = []
+    @State private var showRemote = false
 
     var body: some View {
         NavigationView {
@@ -170,6 +171,13 @@ struct DownloadsView: View {
             .navigationTitle("Descargas")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
+                    Button {
+                        showRemote = true
+                    } label: {
+                        Image(systemName: "square.and.arrow.down")
+                    }
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Menu {
                         Picker("Ordenar", selection: $sort) {
                             ForEach(Sort.allCases) { Text($0.rawValue.capitalized).tag($0) }
@@ -178,6 +186,9 @@ struct DownloadsView: View {
                         Image(systemName: "arrow.up.arrow.down")
                     }
                 }
+            }
+            .sheet(isPresented: $showRemote) {
+                DownloadsRemoteView(onFinish: { reload() })
             }
         }
         .onAppear { reload() }
